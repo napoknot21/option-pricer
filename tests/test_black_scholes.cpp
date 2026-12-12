@@ -10,14 +10,17 @@
 using op::BSParams;
 using op::OptionType;
 
-namespace {
+namespace
+{
 
 int g_failures = 0;
 int g_checks = 0;
 
-void check_close(const char* what, double got, double expected, double tol, int line) {
+void check_close(const char* what, double got, double expected, double tol, int line)
+{
     ++g_checks;
-    if (std::abs(got - expected) > tol) {
+    if (std::abs(got - expected) > tol)
+    {
         ++g_failures;
         std::cerr << "FAIL (line " << line << ") " << what << ": got " << got
                   << ", expected " << expected << " (tol " << tol << ")\n";
@@ -26,11 +29,15 @@ void check_close(const char* what, double got, double expected, double tol, int 
 
 #define CHECK_CLOSE(got, expected, tol) check_close(#got, (got), (expected), (tol), __LINE__)
 
-void check_throws(const char* what, const std::function<void()>& f, int line) {
+void check_throws(const char* what, const std::function<void()>& f, int line)
+{
     ++g_checks;
-    try {
+    try
+    {
         f();
-    } catch (const std::invalid_argument&) {
+    }
+    catch (const std::invalid_argument&)
+    {
         return;
     }
     ++g_failures;
@@ -41,14 +48,16 @@ void check_throws(const char* what, const std::function<void()>& f, int line) {
 
 // ---------------------------------------------------------------------------
 
-void test_norm_cdf() {
+void test_norm_cdf()
+{
     CHECK_CLOSE(op::norm_cdf(0.0), 0.5, 1e-15);
     CHECK_CLOSE(op::norm_cdf(1.96), 0.9750021048517795, 1e-12);
     CHECK_CLOSE(op::norm_cdf(-1.96), 0.0249978951482205, 1e-12);
     CHECK_CLOSE(op::norm_pdf(0.0), 0.3989422804014327, 1e-15);
 }
 
-void test_reference_prices() {
+void test_reference_prices()
+{
     // Classic textbook case: S=100 K=100 r=5% sigma=20% T=1.
     const BSParams p{100.0, 100.0, 0.05, 0.20, 1.0};
     CHECK_CLOSE(op::bs_price(OptionType::Call, p), 10.450583572185565, 1e-9);
@@ -60,7 +69,8 @@ void test_reference_prices() {
     CHECK_CLOSE(op::bs_price(OptionType::Put, h), 0.81, 5e-3);
 }
 
-void test_put_call_parity() {
+void test_put_call_parity()
+{
     // C - P = S e^{-qT} - K e^{-rT}
     const BSParams cases[] = {
         {100.0, 100.0, 0.05, 0.20, 1.0, 0.00},
@@ -68,7 +78,8 @@ void test_put_call_parity() {
         {150.0, 100.0, 0.03, 0.10, 3.0, 0.04},
         {100.0, 120.0, -0.005, 0.50, 2.0, 0.00},
     };
-    for (const auto& p : cases) {
+    for (const auto& p : cases)
+    {
         const double lhs = op::bs_price(OptionType::Call, p) - op::bs_price(OptionType::Put, p);
         const double rhs = p.spot * std::exp(-p.dividend * p.maturity)
                          - p.strike * std::exp(-p.rate * p.maturity);
@@ -77,11 +88,13 @@ void test_put_call_parity() {
 }
 
 // Compare closed-form Greeks against central finite differences.
-void test_greeks_vs_finite_differences() {
+void test_greeks_vs_finite_differences()
+{
     const BSParams base{100.0, 95.0, 0.03, 0.25, 0.75, 0.01};
     const double hs = 1e-3, hv = 1e-5, hr = 1e-5, ht = 1e-5;
 
-    for (OptionType type : {OptionType::Call, OptionType::Put}) {
+    for (OptionType type : {OptionType::Call, OptionType::Put})
+    {
         const auto g = op::bs_greeks(type, base);
         auto price = [&](BSParams p) { return op::bs_price(type, p); };
 
@@ -108,7 +121,8 @@ void test_greeks_vs_finite_differences() {
     }
 }
 
-void test_expiry() {
+void test_expiry()
+{
     const BSParams itm{110.0, 100.0, 0.05, 0.2, 0.0};
     CHECK_CLOSE(op::bs_price(OptionType::Call, itm), 10.0, 0.0);
     CHECK_CLOSE(op::bs_price(OptionType::Put, itm), 0.0, 0.0);
@@ -116,7 +130,8 @@ void test_expiry() {
     CHECK_CLOSE(op::bs_greeks(OptionType::Put, itm).delta, 0.0, 0.0);
 }
 
-void test_bounds() {
+void test_bounds()
+{
     // Deep ITM call → delta ≈ 1, deep OTM call → price ≈ 0.
     const BSParams deep_itm{300.0, 100.0, 0.05, 0.2, 1.0};
     CHECK_CLOSE(op::bs_greeks(OptionType::Call, deep_itm).delta, 1.0, 1e-6);
@@ -124,7 +139,8 @@ void test_bounds() {
     CHECK_CLOSE(op::bs_price(OptionType::Call, deep_otm), 0.0, 1e-6);
 }
 
-void test_invalid_inputs() {
+void test_invalid_inputs()
+{
     CHECK_THROWS(op::bs_price(OptionType::Call, BSParams{0.0, 100.0, 0.05, 0.2, 1.0}));
     CHECK_THROWS(op::bs_price(OptionType::Call, BSParams{100.0, -1.0, 0.05, 0.2, 1.0}));
     CHECK_THROWS(op::bs_price(OptionType::Call, BSParams{100.0, 100.0, 0.05, 0.0, 1.0}));
@@ -134,7 +150,8 @@ void test_invalid_inputs() {
 
 } // namespace
 
-int main() {
+int main()
+{
     test_norm_cdf();
     test_reference_prices();
     test_put_call_parity();

@@ -9,14 +9,6 @@ namespace op {
 
 namespace {
 
-/**
- * @brief Checks that the inputs are usable by the formulas.
- *
- * Uses !(x > 0) rather than x <= 0 so that NaN values are rejected too.
- *
- * @param p Inputs to check.
- * @throws std::invalid_argument if S <= 0, K <= 0, σ <= 0 or T < 0.
- */
 void validate(const BSParams& p)
 {
     if (!(p.spot > 0.0))     throw std::invalid_argument("spot must be > 0");
@@ -25,24 +17,12 @@ void validate(const BSParams& p)
     if (!(p.maturity >= 0.0)) throw std::invalid_argument("maturity must be >= 0");
 }
 
-/**
- * @brief The two Black-Scholes intermediate terms.
- */
 struct D12
 {
     double d1;
     double d2;
 };
 
-/**
- * @brief Computes d1 and d2, shared by the price and the Greeks.
- *
- * d1 = [ln(S/K) + (r - q + σ²/2) T] / (σ √T)
- * d2 = d1 - σ √T
- *
- * @param p Validated inputs, with T > 0.
- * @return  {d1, d2}.
- */
 D12 compute_d12(const BSParams& p)
 {
     const double sig_sqrt_t = p.vol * std::sqrt(p.maturity);
@@ -109,6 +89,7 @@ Greeks bs_greeks(OptionType type, const BSParams& p)
     const double pdf_d1 = norm_pdf(d1);
 
     Greeks g{};
+     
     // Gamma and vega are identical for calls and puts.
     g.gamma = df_q * pdf_d1 / (p.spot * p.vol * sqrt_t);
     g.vega  = p.spot * df_q * pdf_d1 * sqrt_t;
@@ -133,7 +114,7 @@ Greeks bs_greeks(OptionType type, const BSParams& p)
                   - p.dividend * p.spot * df_q * norm_cdf(-d1);
         g.rho   = -p.strike * p.maturity * df_r * norm_cdf(-d2);
     }
-    
+
     return g;
 }
 
