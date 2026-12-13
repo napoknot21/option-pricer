@@ -37,11 +37,13 @@ namespace op {
     struct HedgeParams
     {
         OptionType type;                  ///< Call or Put sold
+
         double strike;                    ///< K : strike (> 0)
         double rate;                      ///< r : risk-free rate
         double vol;                       ///< σ : pricing / hedging vol (> 0)
         double maturity;                  ///< T : time to expiry in years (> 0)
         double dividend = 0.0;            ///< q : continuous dividend yield
+
         std::size_t rebalance_every = 1;  ///< rebalance every k path steps (>= 1)
     };
 
@@ -65,6 +67,7 @@ namespace op {
     {
         double premium;                 ///< option price received at t = 0
         double pnl;                     ///< final P&L at T (portfolio - payoff)
+
         std::size_t n_rebalances;       ///< number of rebalancing trades after t = 0
         std::vector<HedgeStep> history; ///< one entry per path date, if requested
     };
@@ -94,6 +97,7 @@ namespace op {
         double min_pnl;           ///< worst P&L
         double max_pnl;           ///< best P&L
         double premium;           ///< option price received at t = 0
+        
         std::vector<double> pnls; ///< P&L of each path
     };
 
