@@ -29,7 +29,14 @@ ctest --test-dir build         # run tests
 ./build/hedge                  # delta hedging P&L vs rebalancing frequency
 ```
 ```bash
-./build/hedge 100 100 0.05 0.2 1 0.10 20000   # custom: S K r sigma T [mu [n_paths]]
+./build/hedge --long --real-vol 0.30          # options: --put --long --real-vol X --mu X --cost X --paths N
+```
+
+```bash
+./build/experiments            # run every experiment, write CSV files to data/
+```
+```bash
+python scripts/plot.py         # plot data/*.csv to plots/*.png (needs matplotlib, pandas)
 ```
 
 ## Layout
@@ -39,6 +46,7 @@ include/option_pricer/   public headers
 src/                     implementation
 apps/                    executables (CLI)
 tests/                   unit tests
+scripts/                 plotting (Python)
 ```
 
 ## Model
@@ -59,6 +67,9 @@ Greeks (closed form): delta, gamma, vega (per 1.00 vol), theta (per year), rho (
 Monte Carlo pricer: exact sampling of S(T) under the risk-neutral GBM, with antithetic variates,
 standard error and 95% confidence interval. Used to cross-check the closed form.
 
-Delta hedging: the seller of the option holds Δ shares, rebalanced on a discrete grid and
-financed by a cash account at rate r. The terminal P&L is centred on 0 and its standard
-deviation decreases like 1/√N with the number of rebalancings N.
+Delta hedging: a long or short option position is hedged with the opposite delta in shares,
+rebalanced on a discrete grid and financed by a cash account at rate r, with optional
+proportional transaction costs. With realised vol equal to implied vol, the terminal P&L is
+centred on 0 and its standard deviation decreases like 1/√N with the number of rebalancings N.
+When realised vol differs from implied vol, the expected P&L of the short side is
+(BS(σ_imp) − BS(σ_real))·e^(rT), and the long side gets the opposite.

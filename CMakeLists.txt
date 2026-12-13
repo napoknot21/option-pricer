@@ -29,6 +29,10 @@ add_executable(hedge apps/hedge.cpp)
 target_link_libraries(hedge PRIVATE option_pricer)
 target_compile_options(hedge PRIVATE -Wall -Wextra -Wpedantic)
 
+add_executable(experiments apps/experiments.cpp)
+target_link_libraries(experiments PRIVATE option_pricer)
+target_compile_options(experiments PRIVATE -Wall -Wextra -Wpedantic)
+
 # --- Tests ------------------------------------------------------------------
 enable_testing()
 
