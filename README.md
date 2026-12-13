@@ -25,6 +25,13 @@ ctest --test-dir build         # run tests
 ./build/pricer 42 40 0.1 0.2 0.5        # custom: S K r sigma T [q]
 ```
 
+```bash
+./build/hedge                  # delta hedging P&L vs rebalancing frequency
+```
+```bash
+./build/hedge 100 100 0.05 0.2 1 0.10 20000   # custom: S K r sigma T [mu [n_paths]]
+```
+
 ## Layout
 
 ```
@@ -51,3 +58,7 @@ Greeks (closed form): delta, gamma, vega (per 1.00 vol), theta (per year), rho (
 
 Monte Carlo pricer: exact sampling of S(T) under the risk-neutral GBM, with antithetic variates,
 standard error and 95% confidence interval. Used to cross-check the closed form.
+
+Delta hedging: the seller of the option holds Δ shares, rebalanced on a discrete grid and
+financed by a cash account at rate r. The terminal P&L is centred on 0 and its standard
+deviation decreases like 1/√N with the number of rebalancings N.
