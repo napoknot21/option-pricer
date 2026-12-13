@@ -1,5 +1,8 @@
 #include "option_pricer/pricing/black_scholes.hpp"
+#include "option_pricer/pricing/monte_carlo.hpp"
 
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
@@ -34,6 +37,21 @@ void print(const char* label, op::OptionType type, const op::BSParams& p)
               << std::setw(12) << g.rho << '\n';
 }
 
+void print_mc(const char* label, op::OptionType type, const op::BSParams& p)
+{
+    constexpr std::size_t n_paths = 1000000;
+    constexpr std::uint64_t seed = 42;
+
+    const double bs = op::bs_price(type, p);
+    const op::MCResult mc = op::mc_price(type, p, n_paths, seed);
+
+    std::cout << std::setw(5) << label
+              << std::setw(12) << bs
+              << std::setw(12) << mc.price
+              << std::setw(12) << mc.std_error
+              << "   [" << mc.ci_low << ", " << mc.ci_high << "]\n";
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -66,6 +84,13 @@ int main(int argc, char** argv)
 
         print("Call", op::OptionType::Call, p);
         print("Put", op::OptionType::Put, p);
+
+        std::cout << "\nMonte Carlo (1,000,000 paths, antithetic, seed 42)\n"
+                  << std::setw(5) << "" << std::setw(12) << "BS" << std::setw(12) << "MC"
+                  << std::setw(12) << "std err" << "   95% CI\n";
+
+        print_mc("Call", op::OptionType::Call, p);
+        print_mc("Put", op::OptionType::Put, p);
     
     }
     catch (const std::exception& e)

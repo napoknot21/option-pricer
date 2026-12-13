@@ -49,3 +49,5 @@ Put  = K·e^(−rT)·N(−d2) − S·e^(−qT)·N(−d1)
 Greeks (closed form): delta, gamma, vega (per 1.00 vol), theta (per year), rho (per 1.00 rate).
 
 
+Monte Carlo pricer: exact sampling of S(T) under the risk-neutral GBM, with antithetic variates,
+standard error and 95% confidence interval. Used to cross-check the closed form.

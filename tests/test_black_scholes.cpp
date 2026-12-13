@@ -1,52 +1,15 @@
-// Minimal self-contained tests for the Black-Scholes pricer (no external framework).
+// Tests for the Black-Scholes closed-form pricer and Greeks.
 #include "option_pricer/pricing/black_scholes.hpp"
 
+#include "test_utils.hpp"
+
 #include <cmath>
-#include <cstdlib>
-#include <functional>
-#include <iostream>
-#include <stdexcept>
 
 using op::BSParams;
 using op::OptionType;
 
 namespace
 {
-
-int g_failures = 0;
-int g_checks = 0;
-
-void check_close(const char* what, double got, double expected, double tol, int line)
-{
-    ++g_checks;
-    if (std::abs(got - expected) > tol)
-    {
-        ++g_failures;
-        std::cerr << "FAIL (line " << line << ") " << what << ": got " << got
-                  << ", expected " << expected << " (tol " << tol << ")\n";
-    }
-}
-
-#define CHECK_CLOSE(got, expected, tol) check_close(#got, (got), (expected), (tol), __LINE__)
-
-void check_throws(const char* what, const std::function<void()>& f, int line)
-{
-    ++g_checks;
-    try
-    {
-        f();
-    }
-    catch (const std::invalid_argument&)
-    {
-        return;
-    }
-    ++g_failures;
-    std::cerr << "FAIL (line " << line << ") " << what << ": expected std::invalid_argument\n";
-}
-
-#define CHECK_THROWS(expr) check_throws(#expr, [&] { (void)(expr); }, __LINE__)
-
-// ---------------------------------------------------------------------------
 
 void test_norm_cdf()
 {
@@ -160,6 +123,5 @@ int main()
     test_bounds();
     test_invalid_inputs();
 
-    std::cout << (g_checks - g_failures) << "/" << g_checks << " checks passed\n";
-    return g_failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    return test::summary();
 }

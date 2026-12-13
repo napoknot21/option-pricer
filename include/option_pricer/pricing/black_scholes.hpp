@@ -5,15 +5,9 @@
  * @brief Black-Scholes-Merton pricing and Greeks for European options.
  */
 
-namespace op {
+#include "option_pricer/pricing/option.hpp"
 
-    /**
-     * @brief Option payoff type.
-     *
-     * Call payoff: max(S_T - K, 0)
-     * Put payoff:  max(K - S_T, 0)
-     */
-    enum class OptionType { Call, Put };
+namespace op {
 
     /**
      * @brief Market and contract inputs for a European option.
@@ -41,6 +35,16 @@ namespace op {
         double theta; ///< dV/dt   : per year of time passing (divide by 365 for one day)
         double rho;   ///< dV/dr   : per 1.00 of rate (divide by 100 for one rate point)
     };
+
+    /**
+     * @brief Checks that the inputs are usable by the pricing formulas.
+     *
+     * Uses !(x > 0) rather than x <= 0 so that NaN values are rejected too.
+     *
+     * @param p Inputs to check.
+     * @throws std::invalid_argument if S <= 0, K <= 0, σ <= 0 or T < 0.
+     */
+    void validate_params(const BSParams& p);
 
     /**
      * @brief Standard normal probability density function.

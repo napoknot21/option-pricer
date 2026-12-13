@@ -1,6 +1,5 @@
 #include "option_pricer/pricing/black_scholes.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <stdexcept>
@@ -8,14 +7,6 @@
 namespace op {
 
 namespace {
-
-void validate(const BSParams& p)
-{
-    if (!(p.spot > 0.0))     throw std::invalid_argument("spot must be > 0");
-    if (!(p.strike > 0.0))   throw std::invalid_argument("strike must be > 0");
-    if (!(p.vol > 0.0))      throw std::invalid_argument("vol must be > 0");
-    if (!(p.maturity >= 0.0)) throw std::invalid_argument("maturity must be >= 0");
-}
 
 struct D12
 {
@@ -35,6 +26,14 @@ D12 compute_d12(const BSParams& p)
 
 } // namespace
 
+void validate_params(const BSParams& p)
+{
+    if (!(p.spot > 0.0))     throw std::invalid_argument("spot must be > 0");
+    if (!(p.strike > 0.0))   throw std::invalid_argument("strike must be > 0");
+    if (!(p.vol > 0.0))      throw std::invalid_argument("vol must be > 0");
+    if (!(p.maturity >= 0.0)) throw std::invalid_argument("maturity must be >= 0");
+}
+
 double norm_pdf(double x)
 {
     return std::exp(-0.5 * x * x) / std::sqrt(2.0 * std::numbers::pi);
@@ -48,12 +47,11 @@ double norm_cdf(double x)
 
 double bs_price(OptionType type, const BSParams& p)
 {
-    validate(p);
+    validate_params(p);
 
     if (p.maturity == 0.0)
     {
-        return type == OptionType::Call ? std::max(p.spot - p.strike, 0.0)
-                                        : std::max(p.strike - p.spot, 0.0);
+        return payoff(type, p.spot, p.strike);
     }
 
     const auto [d1, d2] = compute_d12(p);
@@ -70,7 +68,7 @@ double bs_price(OptionType type, const BSParams& p)
 
 Greeks bs_greeks(OptionType type, const BSParams& p)
 {
-    validate(p);
+    validate_params(p);
 
     if (p.maturity == 0.0)
     {

@@ -13,6 +13,8 @@ endif()
 # --- Core library -----------------------------------------------------------
 add_library(option_pricer
     src/pricing/black_scholes.cpp
+    src/pricing/monte_carlo.cpp
+    src/simulation/gbm.cpp
 )
 target_include_directories(option_pricer PUBLIC include)
 target_compile_options(option_pricer PRIVATE -Wall -Wextra -Wpedantic)
@@ -24,7 +26,10 @@ target_compile_options(pricer PRIVATE -Wall -Wextra -Wpedantic)
 
 # --- Tests ------------------------------------------------------------------
 enable_testing()
-add_executable(test_black_scholes tests/test_black_scholes.cpp)
-target_link_libraries(test_black_scholes PRIVATE option_pricer)
-target_compile_options(test_black_scholes PRIVATE -Wall -Wextra -Wpedantic)
-add_test(NAME black_scholes COMMAND test_black_scholes)
+
+foreach(name black_scholes gbm monte_carlo)
+    add_executable(test_${name} tests/test_${name}.cpp)
+    target_link_libraries(test_${name} PRIVATE option_pricer)
+    target_compile_options(test_${name} PRIVATE -Wall -Wextra -Wpedantic)
+    add_test(NAME ${name} COMMAND test_${name})
+endforeach()
